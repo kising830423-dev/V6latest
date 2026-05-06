@@ -1,0 +1,30 @@
+{
+  "name": "paypal-payments-one-time-payment-typescript",
+  "version": "1.0.0",
+  "main": "src/app.ts",
+  "type": "module",
+  "scripts": {
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check",
+    "typecheck": "tsc --build --noEmit",
+    "lint": "eslint . && npm run typecheck"
+  },
+  "license": "Apache-2.0",
+  "description": "",
+  "dependencies": {
+    "@paypal/paypal-js": "^9.6.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^25.5.2",
+    "eslint": "^10.2.0",
+    "eslint-plugin-unicorn": "^64.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "^6.0.2",
+    "typescript-eslint": "^8.58.1",
+    "vite": "^8.0.8"
+  }
+}
