@@ -417,6 +417,50 @@ export async function createOrderForCardWithThreeDSecureRouteHandler(
   response.status(statusCode).json(result);
 }
 
+export async function createOrderForGooglePayRouteHandler(
+  request: Request,
+  response: Response,
+) {
+  const orderPayload = request.body;
+
+  // Use raw fetch to preserve snake_case fields from client
+  const auth = Buffer.from(
+    `${process.env.PAYPAL_SANDBOX_CLIENT_ID}:${process.env.PAYPAL_SANDBOX_CLIENT_SECRET}`,
+  ).toString("base64");
+
+  const tokenRes = await fetch(
+    "https://api-m.sandbox.paypal.com/v1/oauth2/token",
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Basic ${auth}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: "grant_type=client_credentials",
+    },
+  );
+  const { access_token } = (await tokenRes.json()) as {
+    access_token: string;
+  };
+
+  const orderRes = await fetch(
+    "https://api-m.sandbox.paypal.com/v2/checkout/orders",
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${access_token}`,
+        "Content-Type": "application/json",
+        "PayPal-Request-Id": randomUUID(),
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify(orderPayload),
+    },
+  );
+
+  const result = await orderRes.json();
+  response.status(orderRes.status).json(result);
+}
+
 export async function captureOrderRouteHandler(
   request: Request,
   response: Response,

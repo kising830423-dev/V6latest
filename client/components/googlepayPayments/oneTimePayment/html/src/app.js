@@ -86,13 +86,43 @@ async function getGooglePaymentDataRequest(purchaseAmount, googlePayConfig) {
   return paymentDataRequest;
 }
 
+function getPayPalOrderPayload(purchaseAmount) {
+  return {
+    intent: "CAPTURE",
+    purchase_units: [
+      {
+        amount: {
+          currency_code: "USD",
+          value: purchaseAmount,
+          breakdown: {
+            item_total: {
+              currency_code: "USD",
+              value: purchaseAmount,
+            },
+          },
+        },
+      },
+    ],
+    payment_source: {
+      google_pay: {
+        attributes: {
+          verification: {
+            method: "SCA_WHEN_REQUIRED",
+          },
+        },
+      },
+    },
+  };
+}
+
 async function onPaymentAuthorized(
   purchaseAmount,
   paymentData,
   googlePaySession,
 ) {
   try {
-    const id = await createOrder();
+    const orderPayload = getPayPalOrderPayload(purchaseAmount);
+    const id = await createOrder(orderPayload);
 
     const { status } = await googlePaySession.confirmOrder({
       orderId: id,
@@ -156,16 +186,14 @@ async function setupGooglePayButton(
 
   try {
     const paymentsClient = new google.payments.api.PaymentsClient({
-      environment: "TEST", // Change to "PRODUCTION" for live transactions
+      environment: "TEST",
       paymentDataCallbacks: {
         onPaymentAuthorized: (paymentData) =>
           onPaymentAuthorized(purchaseAmount, paymentData, googlePaySession),
       },
     });
 
-    const googlePayConfig = googlePaySession.formatConfigForPaymentRequest(
-      googlePayPaymentMethodDetails.config,
-    );
+    const googlePayConfig = await googlePaySession.getGooglePayConfig();
 
     const isReadyToPay = await paymentsClient.isReadyToPay({
       allowedPaymentMethods: googlePayConfig.allowedPaymentMethods,
@@ -203,14 +231,15 @@ async function getBrowserSafeClientId() {
   return clientId;
 }
 
-async function createOrder() {
+async function createOrder(orderPayload) {
   const response = await fetch(
-    "/paypal-api/checkout/orders/create-order-for-one-time-payment",
+    "/paypal-api/checkout/orders/create-order-for-googlepay",
     {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
+      body: JSON.stringify(orderPayload),
     },
   );
   const { id } = await response.json();

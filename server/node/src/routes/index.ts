@@ -6,6 +6,7 @@ import {
 } from "./authRouteHandler";
 
 import {
+  createOrderForGooglePayRouteHandler,
   createOrderForOneTimePaymentRouteHandler,
   createOrderForPayPalOneTimePaymentRouteHandler,
   createOrderForPayPalOneTimePaymentWithVaultRouteHandler,
@@ -38,6 +39,12 @@ router.post(
   "/paypal-api/checkout/orders/create-order-for-one-time-payment",
   createOrderForOneTimePaymentRouteHandler,
 );
+
+router.post(
+  "/paypal-api/checkout/orders/create-order-for-googlepay",
+  createOrderForGooglePayRouteHandler,
+);
+
 
 router.post(
   "/paypal-api/checkout/orders/create-order-for-paypal-one-time-payment-with-redirect",
